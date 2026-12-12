@@ -4,9 +4,11 @@ members = ["cargo:."]
 # Config for 'dist'
 [dist]
 # The preferred dist version to use in CI (Cargo.toml SemVer syntax)
-cargo-dist-version = "0.32.0"
+cargo-dist-version = "0.34.0"
 # CI backends to support
 ci = "github"
+# Build only the package distributed by the release workflow.
+precise-builds = true
 # The installers to generate for each app
 installers = ["shell", "powershell", "npm", "homebrew", "msi"]
 # Target platforms to build apps for (Rust target-triple syntax)
@@ -27,9 +29,16 @@ checksum = "sha512"
 # Whether to use cargo-cyclonedx to generate an SBOM
 cargo-cyclonedx = true
 # Whether to use omnibor-cli to generate OmniBOR Artifact IDs
+# Use omnibor-cli 0.8.0 with the `artifact id` command in dist 0.34.0.
 omnibor = true
 
-# NOTE(canardleteer): Dependabot updates at a different rate than dist does. I
-#                     would prefer to not have this enabled, but it does seem
-#                     like the quickest path forward for now.
+# dist 0.34.0 hardcodes the supply-chain tool versions and the SBOM step.
+# When regenerating CI, reapply the tool updates, SBOM fixes and ShellCheck
+# fixes in release.yml.
 allow-dirty = ["ci"]
+
+[dist.github-action-commits]
+"actions/checkout" = "3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1"
+"actions/upload-artifact" = "cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2"
+"actions/download-artifact" = "9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2"
+"swatinem/rust-cache" = "d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3"
