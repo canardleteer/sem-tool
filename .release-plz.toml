@@ -1,6 +1,9 @@
 [[package]]
 name="sem-tool"
 
+# Preserve the version tags used by this repository.
+git_tag_name = "v{{ version }}"
+
 # `git_release_enable` is used by the `release-plz` tool to enable/disable
 # some form of "Release API", but we allow `dist` to publish the `release`
 # on Github.
