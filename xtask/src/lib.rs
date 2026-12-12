@@ -4,6 +4,9 @@ use std::{env, path::Path, process::Command};
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 
+mod coverage;
+use coverage::{CoverageArgs, CoverageOptions};
+
 #[derive(Parser)]
 #[command(about = "Development commands for sem-tool")]
 struct Cli {
@@ -16,6 +19,12 @@ enum Task {
     /// Run the workspace quality checks in order.
     #[command(visible_alias = "ci")]
     Check(CheckArgs),
+
+    /// Generate an HTML coverage report for sem-tool.
+    Coverage(CoverageArgs),
+
+    /// Generate and open a fresh HTML coverage report.
+    CoverageOpen(CoverageOptions),
 }
 
 #[derive(Args)]
@@ -174,6 +183,8 @@ fn run_command(mut command: Command) -> Result<(), String> {
 pub fn run() -> Result<(), String> {
     match Cli::parse().task {
         Task::Check(args) => args.run(),
+        Task::Coverage(args) => args.options.run(args.open),
+        Task::CoverageOpen(options) => options.run(true),
     }
 }
 
@@ -183,7 +194,9 @@ mod tests {
     use clap::CommandFactory;
 
     fn check_args(arguments: &[&str]) -> CheckArgs {
-        let Task::Check(args) = Cli::try_parse_from(arguments).unwrap().task;
+        let Task::Check(args) = Cli::try_parse_from(arguments).unwrap().task else {
+            panic!("expected check command");
+        };
         args
     }
 
