@@ -16,10 +16,6 @@
 //! This is a bunch of last mile display + serialization logic.
 use clap::ValueEnum;
 use core::fmt;
-#[cfg(feature = "plain-yaml-scalars")]
-use noyalib::to_string as to_yaml_string;
-#[cfg(not(feature = "plain-yaml-scalars"))]
-use noyalib_legacy::to_string as to_yaml_string;
 use serde::Serialize;
 use std::process::{ExitCode, Termination};
 use thiserror::Error;
@@ -137,7 +133,84 @@ impl Termination for SubcommandResult {
 }
 
 fn serialize_yaml(result: &SubcommandResult) -> Result<String, ApplicationError> {
-    to_yaml_string(result).map_err(|e| ApplicationError::OutputFormatError { err: e.to_string() })
+    #[cfg(feature = "plain-yaml-scalars")]
+    let yaml = serialize_plain_yaml(result);
+    #[cfg(not(feature = "plain-yaml-scalars"))]
+    let yaml = serialize_legacy_yaml(result);
+
+    yaml.map_err(|e| ApplicationError::OutputFormatError { err: e.to_string() })
+}
+
+#[cfg(feature = "plain-yaml-scalars")]
+fn serialize_plain_yaml(result: &SubcommandResult) -> noyalib::Result<String> {
+    use regex::{Captures, Regex};
+    use std::sync::LazyLock;
+
+    // Keep the opt-in mode's original spelling for standalone SemVer
+    // identifiers where noyalib changed its radix detection. Everything
+    // else follows the native emitter, including version strings and numbers.
+    static RADIX_IDENTIFIER: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r#"(?m)^( *(?:value|prerelease_string|build_metadata_string): )"?(0[bB][01]+|0[oO][0-7]+|0[xX][0-9A-Fa-f]+)"?$"#)
+            .unwrap()
+    });
+    let yaml = noyalib::to_string(result)?;
+
+    Ok(RADIX_IDENTIFIER
+        .replace_all(&yaml, |captures: &Captures<'_>| {
+            let prefix = &captures[1];
+            let identifier = &captures[2];
+            let (base, digits) = identifier.split_at(2);
+            let quote = match base {
+                "0b" | "0B" => false,
+                "0o" | "0O" => i64::from_str_radix(digits, 8).is_ok(),
+                _ => i64::from_str_radix(digits, 16).is_ok(),
+            };
+            if quote {
+                format!("{prefix}\"{identifier}\"")
+            } else {
+                format!("{prefix}{identifier}")
+            }
+        })
+        .into_owned())
+}
+
+#[cfg(not(feature = "plain-yaml-scalars"))]
+fn serialize_legacy_yaml(result: &SubcommandResult) -> noyalib::Result<String> {
+    use regex::{Captures, Regex};
+    use std::sync::LazyLock;
+
+    // Quote strings as a separate type before selecting their 0.2.x spelling.
+    // CLI field names and SemVer strings use only these ASCII characters.
+    // The emitter still handles ordering, indentation and numeric values.
+    static STRING: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"'([A-Za-z0-9_.+-]+)'").unwrap());
+    let config = noyalib::SerializerConfig::new().quote_all(true);
+    let yaml = noyalib::to_string_with_config(result, &config)?;
+
+    Ok(STRING
+        .replace_all(&yaml, |captures: &Captures<'_>| {
+            let value = &captures[1];
+            let unsigned = value.trim_start_matches(['+', '-']);
+            let digits = unsigned.strip_prefix('.').unwrap_or(unsigned);
+            if digits.starts_with(|c: char| c.is_ascii_digit())
+                || matches!(
+                    value,
+                    "true"
+                        | "True"
+                        | "TRUE"
+                        | "false"
+                        | "False"
+                        | "FALSE"
+                        | "null"
+                        | "Null"
+                        | "NULL"
+                )
+            {
+                format!("\"{value}\"")
+            } else {
+                value.to_owned()
+            }
+        })
+        .into_owned())
 }
 
 pub(crate) fn emit(
