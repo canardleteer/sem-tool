@@ -40,7 +40,7 @@ eula = false
 plain-yaml-scalars = []
 
 [dependencies]
-rand = { version = "0.10.2", features = [ "std_rng" ] }
+rand = { version = "0.10.5", features = [ "std_rng" ] }
 clap = { version = "4.6.10", features = ["derive"] }
 indexmap = { version = "2.15.0", features= ["serde"] }
 semver = { version = "1.0.28", features= ["serde"] }
@@ -72,7 +72,7 @@ noyalib = { version = "=0.0.65", features = ["lossless-u64"] }
 assert_cmd = "2.2.2"
 insta = { version = "1.49.0", features = ["json", "yaml"] }
 insta-cmd = "0.7.0"
-proptest = "1.11.0"
+proptest = "1.12.0"
 proptest-semver = "0.1.3"
 
 # The profile that 'dist' will build with
@@ -83,5 +83,5 @@ lto = "thin"
 [profile.test.package.proptest]
 opt-level = 3
 
-[profile.test.package.rand_chacha]
+[profile.test.package.chacha20]
 opt-level = 3
