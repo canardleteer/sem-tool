@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1-rc.1](https://github.com/canardleteer/sem-tool/compare/v0.2.0...v0.2.1-rc.1) - 2026-12-12
+
+### Fixed
+
+- *(deps)* update rustix to 1.1.6
+- *(deps)* update serde_json to 1.0.157
+- *(deps)* upgrade noyalib and preserve YAML output
+- preserve 0.2 YAML quoting by default
+
+### Other
+
+- use the Windows installer for omnibor-cli
+- regenerate the cargo-dist 0.34.0 release workflow
+- pin actions and check both YAML modes
+- add llvm-cov and tarpaulin coverage commands
+- add the cargo xtask check and ci commands
+- *(deps)* refresh compatible transitive dependencies
+- *(deps)* move rand and proptest to one RNG stack
+- *(deps)* update insta to 1.49.0
+- *(deps)* update regex to 1.13.2
+- *(deps)* update indexmap to 2.15.0
+- *(deps)* update clap to 4.6.10
+- *(deps)* update serde to 1.0.230
+- fix license badge link
+- update noyalib to 0.0.51
+- update compatible Cargo dependencies
+- bump dependencies including noyalib 0.0.44
+- deps update
+- update deps
+- remove dangling ci commented out code
+- add missing 0.2.0 changelog entry
+
 ### Changed
 
 - restore 0.2.0 YAML quoting for digit-leading version strings by default; add the `plain-yaml-scalars` Cargo feature to opt into noyalib 0.0.51's plain-scalar output ahead of the planned 0.3.0 default switch
