@@ -141,10 +141,16 @@ jobs:
           path: target/distrib/
           merge-multiple: true
       - name: Install omnibor
+        if: runner.os != 'Windows'
         # we specify bash to get pipefail; it guards against the `curl` command
         # failing. otherwise `sh` won't catch that `curl` return non-0
         run: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/omnibor/omnibor-rs/releases/download/omnibor-cli-v0.8.0/omnibor-cli-installer.sh | sh"
         shell: bash
+      - name: Install omnibor on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-RestMethod 'https://github.com/omnibor/omnibor-rs/releases/download/omnibor-cli-v0.8.0/omnibor-cli-installer.ps1' | Invoke-Expression
       - name: Install dependencies
         run: |
           ${{ matrix.packages_install }}
